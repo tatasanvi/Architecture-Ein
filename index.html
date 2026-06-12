@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EIN Studio — Architecture & Space</title>
+  <meta name="description" content="EIN Studio is an architecture practice dedicated to the discipline of silence, material honesty, and spatial precision.">
+  <meta name="theme-color" content="#0f0f0f">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+    /* ─── RESET & TOKENS ─────────────────────────────── */
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    :root {
+      --ink:     #0f0f0f;
+      --paper:   #f5f0eb;
+      --gold:    #c9a96e;
+      --mid:     #2a2a2a;
+      --quiet:   #6b6560;
+      --serif:   'Cormorant Garamond', Georgia, serif;
+      --sans:    'DM Sans', system-ui, sans-serif;
+      --ease:    cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.8;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    ::selection {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ─── CUSTOM CURSOR ──────────────────────────────── */
+    #cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 12px; height: 12px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s var(--ease),
+                  height 0.3s var(--ease),
+                  background 0.3s var(--ease),
+                  opacity 0.3s var(--ease);
+      mix-blend-mode: difference;
+    }
+
+    #cursor.hovered {
+      width: 48px;
+      height: 48px;
+      background: rgba(201, 169, 110, 0.12);
+    }
+
+    /* ─── NAVIGATION ─────────────────────────────────── */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 2rem 4vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.5s var(--ease), opacity 0.5s var(--ease);
+    }
+
+    #nav.hidden {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--paper);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 3rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--quiet);
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.4s var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: var(--paper);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* Hamburger */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: none;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--paper);
+      transition: transform 0.4s var(--ease), opacity 0.3s;
+    }
+
+    .nav-toggle.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .nav-toggle.open span:nth-child(2) { opacity: 0; }
+    .nav-toggle.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    .nav-mobile {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--ink);
+      z-index: 90;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+
+    .nav-mobile.open {
+      display: flex;
+    }
+
+    .nav-mobile a {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: var(--paper);
+      transition: color 0.3s;
+    }
+
+    .nav-mobile a:hover { color: var(--gold); }
+
+    /* ─── REVEAL ANIMATION ───────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.35s; }
+    .reveal-delay-4 { transition-delay: 0.5s; }
+
+    /* ─── SECTION 1 · HERO ───────────────────────────── */
+    #hero {
+      position: relative;
+      height: 100vh;
+      min-height: 600px;
+      display: grid;
+      grid-template-columns: 1fr;
+      overflow: hidden;
+    }
+
+    .hero-image {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-image img {
+      filter: brightness(0.38);
+      transition: transform 8s ease;
+    }
+
+    #hero:hover .hero-image img {
+      transform: scale(1.03);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 8vw 6vh 8vw;
+      height: 100%;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-heading {
+      font-family: var(--serif);
+      font-size: clamp(3.5rem, 7.5vw, 9rem);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: 0.02em;
+      max-width: 14ch;
+      color: var(--paper);
+    }
+
+    .hero-heading em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-sub {
+      margin-top: 2.5rem;
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--quiet);
+      letter-spacing: 0.05em;
+      max-width: 36ch;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 3rem;
+      right: 8vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hero-scroll span {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--quiet);
+      writing-mode: vertical-rl;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: var(--quiet);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-line::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--gold);
+      animation: scrollDrop 2s var(--ease) infinite;
+    }
+
+    @keyframes scrollDrop {
+      0%   { top: -100%; }
+      100% { top: 100%; }
+    }
+
+    /* ─── SECTION 2 · MANIFESTO ──────────────────────── */
+    #manifesto {
+      padding: 14vh 8vw 14vh 8vw;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 6vw;
+      align-items: end;
+      border-top: 1px solid rgba(245,240,235,0.08);
+    }
+
+    .manifesto-number {
+      font-family: var(--serif);
+      font-size: clamp(6rem, 14vw, 18rem);
+      font-weight: 300;
+      line-height: 1;
+      color: rgba(201,169,110,0.18);
+      letter-spacing: -0.02em;
+      position: relative;
+      top: 0.1em;
+    }
+
+    .manifesto-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .manifesto-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .manifesto-heading {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3.5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      color: var(--paper);
+    }
+
+    .manifesto-body {
+      font-size: 0.95rem;
+      color: var(--quiet);
+      max-width: 48ch;
+      line-height: 1.9;
+    }
+
+    /* ─── SECTION 3 · SELECTED WORKS ─────────────────── */
+    #works {
+      padding: 10vh 0;
+      border-top: 1px solid rgba(245,240,235,0.08);
+    }
+
+    .works-header {
+      padding: 0 8vw 5vh 8vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 5rem);
+      font-weight: 300;
+      letter-spacing: 0.02em;
+      color: var(--paper);
+    }
+
+    .works-count {
+      font-family: var(--serif);
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--quiet);
+      letter-spacing: 0.15em;
+    }
+
+    /* Horizontal scroll strip */
+    .works-strip {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      padding: 0 8vw 2rem 8vw;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .works-strip::-webkit-scrollbar { display: none; }
+
+    .project-card {
+      flex: 0 0 clamp(280px, 38vw, 520px);
+      height: clamp(340px, 52vh, 680px);
+      position: relative;
+      overflow: hidden;
+      scroll-snap-align: start;
+      cursor: none;
+    }
+
+    .project-card img {
+      transition: transform 0.8s var(--ease), filter 0.5s;
+      filter: brightness(0.72);
+    }
+
+    .project-card:hover img {
+      transform: scale(1.03);
+      filter: brightness(0.45);
+    }
+
+    .project-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem;
+      background: linear-gradient(to top, rgba(15,15,15,0.85) 0%, transparent 55%);
+      z-index: 1;
+    }
+
+    .project-category {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+    }
+
+    .project-card:hover .project-category {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .project-name {
+      font-family: var(--serif);
+      font-size: clamp(1.2rem, 2vw, 2rem);
+      font-weight: 300;
+      color: var(--paper);
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+    }
+
+    .project-meta {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--quiet);
+      margin-top: 0.4rem;
+      text-transform: uppercase;
+    }
+
+    /* scroll hint */
+    .scroll-hint {
+      padding: 1.5rem 8vw 0 8vw;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .scroll-hint-line {
+      width: 40px; height: 1px;
+      background: var(--quiet);
+    }
+
+    .scroll-hint span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--quiet);
+    }
+
+    /* ─── SECTION 4 · PROCESS ────────────────────────── */
+    #process {
+      padding: 14vh 8vw;
+      border-top: 1px solid rgba(245,240,235,0.08);
+    }
+
+    .process-header {
+      margin-bottom: 8vh;
+    }
+
+    .process-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .process-step {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 4vw;
+      padding: 5vh 0;
+      border-bottom: 1px solid rgba(245,240,235,0.06);
+      position: relative;
+    }
+
+    .process-step:first-child {
+      border-top: 1px solid rgba(245,240,235,0.06);
+    }
+
+    .step-odd { padding-left: 10vw; }
+    .step-even { padding-right: 10vw; }
+
+    .step-number {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 5vw, 6rem);
+      font-weight: 300;
+      color: rgba(201,169,110,0.22);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      padding-top: 0.1em;
+    }
+
+    .step-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 56ch;
+    }
+
+    .step-title {
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 2.5vw, 2.8rem);
+      font-weight: 300;
+      color: var(--paper);
+      letter-spacing: 0.02em;
+    }
+
+    .step-desc {
+      font-size: 0.9rem;
+      color: var(--quiet);
+      line-height: 1.9;
+    }
+
+    /* ─── SECTION 5 · STUDIO / ABOUT ─────────────────── */
+    #about {
+      border-top: 1px solid rgba(245,240,235,0.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 80vh;
+    }
+
+    .about-image {
+      position: relative;
+      overflow: hidden;
+      min-height: 500px;
+    }
+
+    .about-image img {
+      transition: transform 8s ease;
+      filter: brightness(0.65) saturate(0.7);
+    }
+
+    .about-image:hover img {
+      transform: scale(1.03);
+    }
+
+    .about-text {
+      padding: 10vh 6vw 10vh 8vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+
+    .about-bio {
+      font-size: 0.95rem;
+      color: var(--quiet);
+      line-height: 1.95;
+      max-width: 44ch;
+    }
+
+    .about-values {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .value-item {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+    }
+
+    .value-dash {
+      width: 24px;
+      height: 1px;
+      background: var(--gold);
+      flex-shrink: 0;
+      position: relative;
+      top: -3px;
+    }
+
+    .value-text {
+      font-family: var(--serif);
+      font-size: clamp(1rem, 1.5vw, 1.4rem);
+      font-weight: 300;
+      color: var(--paper);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── SECTION 6 · AWARDS ─────────────────────────── */
+    #awards {
+      padding: 14vh 8vw;
+      border-top: 1px solid rgba(245,240,235,0.08);
+    }
+
+    .awards-header {
+      margin-bottom: 8vh;
+    }
+
+    .awards-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .award-item {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 4vw;
+      align-items: baseline;
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(245,240,235,0.06);
+      transition: opacity 0.3s;
+    }
+
+    .award-item:first-child {
+      border-top: 1px solid rgba(245,240,235,0.06);
+    }
+
+    .awards-list:hover .award-item { opacity: 0.35; }
+    .awards-list:hover .award-item:hover { opacity: 1; }
+
+    .award-name {
+      font-family: var(--serif);
+      font-size: clamp(1rem, 1.8vw, 1.8rem);
+      font-weight: 300;
+      color: var(--paper);
+      letter-spacing: 0.02em;
+    }
+
+    .award-org {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--quiet);
+    }
+
+    .award-year {
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+    }
+
+    /* ─── SECTION 7 · CONTACT ────────────────────────── */
+    #contact {
+      padding: 16vh 8vw 10vh 8vw;
+      border-top: 1px solid rgba(245,240,235,0.08);
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10vw;
+      align-items: end;
+    }
+
+    .contact-main {}
+
+    .contact-email {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 5vw, 7rem);
+      font-weight: 300;
+      color: var(--paper);
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+      display: block;
+      transition: color 0.4s;
+      word-break: break-all;
+    }
+
+    .contact-email:hover { color: var(--gold); }
+
+    .contact-cta {
+      display: inline-block;
+      margin-top: 4rem;
+      padding: 1rem 2.5rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      transition: background 0.4s var(--ease), color 0.4s var(--ease);
+      cursor: none;
+    }
+
+    .contact-cta:hover {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .contact-side {
+      padding-bottom: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+
+    .contact-info-block p {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .contact-info-block address {
+      font-style: normal;
+      font-size: 0.85rem;
+      color: var(--quiet);
+      line-height: 2;
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────── */
+    footer {
+      padding: 3rem 8vw;
+      border-top: 1px solid rgba(245,240,235,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-copy {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--quiet);
+    }
+
+    .footer-logo {
+      font-family: var(--serif);
+      font-size: 0.95rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(245,240,235,0.3);
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-toggle { display: flex; }
+
+      #manifesto {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .manifesto-number {
+        font-size: clamp(5rem, 20vw, 10rem);
+      }
+
+      #about {
+        grid-template-columns: 1fr;
+      }
+
+      .about-image { min-height: 300px; }
+      .about-text { padding: 8vh 6vw; }
+
+      #contact {
+        grid-template-columns: 1fr;
+        gap: 6vh;
+      }
+
+      .process-step {
+        grid-template-columns: 80px 1fr;
+      }
+
+      .step-odd,
+      .step-even { padding-left: 0; padding-right: 0; }
+
+      .award-item {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 1.5rem;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #nav { padding: 1.5rem 5vw; }
+      .hero-content { padding: 0 5vw 6vh 5vw; }
+      #manifesto { padding: 10vh 5vw; }
+      #works { padding: 8vh 0; }
+      .works-header { padding: 0 5vw 4vh 5vw; }
+      .works-strip { padding: 0 5vw 2rem 5vw; }
+      .scroll-hint { padding: 1.5rem 5vw 0 5vw; }
+      #process { padding: 10vh 5vw; }
+      #awards { padding: 10vh 5vw; }
+      #contact { padding: 10vh 5vw 8vh 5vw; }
+      footer { padding: 2.5rem 5vw; }
+    }
+
+    /* Focus visible for accessibility */
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 4px;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      background: var(--gold);
+      color: var(--ink);
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.2s;
+    }
+
+    .skip-link:focus { top: 1rem; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Skip navigation for accessibility -->
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Custom cursor -->
+  <div id="cursor" aria-hidden="true"></div>
+
+  <!-- Mobile nav overlay -->
+  <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation">
+    <a href="#works" class="mobile-link">Works</a>
+    <a href="#about" class="mobile-link">Studio</a>
+    <a href="#contact" class="mobile-link">Contact</a>
+  </nav>
+
+  <!-- Main navigation -->
+  <header id="nav" role="banner">
+    <a href="#hero" class="nav-logo" aria-label="EIN Studio home">EIN Studio</a>
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links">
+        <li><a href="#works">Works</a></li>
+        <li><a href="#about">Studio</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ─ HERO ─────────────────────────────────────── -->
+    <section id="hero" aria-label="Hero">
+      <div class="hero-image" aria-hidden="true">
+        <img
+          src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1800&q=80&fm=jpg&fit=crop"
+          alt="Architectural concrete structure"
+          loading="eager"
+        >
+      </div>
+
+      <div class="hero-content">
+        <p class="hero-eyebrow reveal">EIN Studio · Est. 2006</p>
+        <h1 class="hero-heading reveal reveal-delay-1">
+          Form born<br>from <em>silence</em>
+        </h1>
+        <p class="hero-sub reveal reveal-delay-2">
+          An architecture practice rooted in material honesty,<br>
+          spatial discipline, and the weight of quiet.
+        </p>
+      </div>
+
+      <div class="hero-scroll" aria-hidden="true">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
+      </div>
+    </section>
+
+    <!-- ─ MANIFESTO ───────────────────────────────── -->
+    <section id="manifesto" aria-labelledby="manifesto-heading">
+      <div class="manifesto-number reveal" aria-hidden="true">20</div>
+      <div class="manifesto-text-col">
+        <p class="manifesto-label reveal">Our Philosophy</p>
+        <h2 class="manifesto-heading reveal reveal-delay-1" id="manifesto-heading">
+          Architecture is not about<br>building. It is about time.
+        </h2>
+        <p class="manifesto-body reveal reveal-delay-2">
+          For twenty years we have practiced the discipline of restraint.
+          We believe that a building succeeds when it demands nothing of
+          the eye — when it simply is. Our work does not speak loudly.
+          It endures. Concrete, stone, and light. Nothing more, nothing else.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─ SELECTED WORKS ──────────────────────────── -->
+    <section id="works" aria-labelledby="works-heading">
+      <div class="works-header">
+        <div>
+          <p class="section-label reveal">Selected Works</p>
+          <h2 class="section-title reveal reveal-delay-1" id="works-heading">Projects</h2>
+        </div>
+        <span class="works-count reveal reveal-delay-2">01 — 06</span>
+      </div>
+
+      <div class="works-strip" role="list" aria-label="Project gallery">
+
+        <article class="project-card reveal" role="listitem">
+          <img
+            src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=900&q=75&fit=crop"
+            alt="Maison Rone — Private residence in Lyon"
+            loading="lazy"
+          >
+          <div class="project-overlay">
+            <p class="project-category">Residential</p>
+            <h3 class="project-name">Maison Rone</h3>
+            <p class="project-meta">Lyon, France · 2024</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-1" role="listitem">
+          <img
+            src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=900&q=75&fit=crop"
+            alt="Atelier Kira — Contemporary cultural centre"
+            loading="lazy"
+          >
+          <div class="project-overlay">
+            <p class="project-category">Cultural</p>
+            <h3 class="project-name">Atelier Kira</h3>
+            <p class="project-meta">Kyoto, Japan · 2023</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-2" role="listitem">
+          <img
+            src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900&q=75&fit=crop"
+            alt="Torre Oscura — Commercial tower"
+            loading="lazy"
+          >
+          <div class="project-overlay">
+            <p class="project-category">Commercial</p>
+            <h3 class="project-name">Torre Oscura</h3>
+            <p class="project-meta">Milan, Italy · 2022</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-3" role="listitem">
+          <img
+            src="https://images.unsplash.com/photo-1494526585095-c41746248156?w=900&q=75&fit=crop"
+            alt="Pav. Gris — Museum pavilion"
+            loading="lazy"
+          >
+          <div class="project-overlay">
+            <p class="project-category">Civic</p>
+            <h3 class="project-name">Pav. Gris</h3>
+            <p class="project-meta">Oslo, Norway · 2021</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal reveal-delay-4" role="listitem">
+          <img
+            src="https://images.unsplash.com/photo-1479839672679-a46483c0e7c8?w=900&q=75&fit=crop"
+            alt="Casa Vacia — Minimalist retreat"
+            loading="lazy"
+          >
+          <div class="project-overlay">
+            <p class="project-category">Residential</p>
+            <h3 class="project-name">Casa Vacía</h3>
+            <p class="project-meta">Lisbon, Portugal · 2020</p>
+          </div>
+        </article>
+
+        <article class="project-card reveal" role="listitem">
+          <img
+            src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=900&q=75&fit=crop"
+            alt="The Margin — Urban housing block"
+            loading="lazy"
+          >
+          <div class="project-overlay">
+            <p class="project-category">Housing</p>
+            <h3 class="project-name">The Margin</h3>
+            <p class="project-meta">Berlin, Germany · 2019</p>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="scroll-hint" aria-hidden="true">
+        <div class="scroll-hint-line"></div>
+        <span>Drag to explore</span>
+      </div>
+    </section>
+
+    <!-- ─ PROCESS ─────────────────────────────────── -->
+    <section id="process" aria-labelledby="process-heading">
+      <div class="process-header">
+        <p class="section-label reveal">Method</p>
+        <h2 class="section-title reveal reveal-delay-1" id="process-heading">How we work</h2>
+      </div>
+
+      <div class="process-steps" role="list">
+
+        <div class="process-step step-odd reveal" role="listitem">
+          <div class="step-number" aria-hidden="true">01</div>
+          <div class="step-content">
+            <h3 class="step-title">Listen before drawing</h3>
+            <p class="step-desc">
+              Every project begins with a long silence — site visits, 
+              conversations about light, about living, about memory. 
+              We do not reach for the pencil until we have understood 
+              what the land and the client are asking for.
+            </p>
+          </div>
+        </div>
+
+        <div class="process-step step-even reveal reveal-delay-1" role="listitem">
+          <div class="step-number" aria-hidden="true">02</div>
+          <div class="step-content">
+            <h3 class="step-title">Material as language</h3>
+            <p class="step-desc">
+              Concrete, exposed steel, raw timber, local stone. 
+              We select materials not for their beauty but for their 
+              honesty — how they age, how they sound underfoot, 
+              how they hold shadow in the afternoon.
+            </p>
+          </div>
+        </div>
+
+        <div class="process-step step-odd reveal reveal-delay-2" role="listitem">
+          <div class="step-number" aria-hidden="true">03</div>
+          <div class="step-content">
+            <h3 class="step-title">Build and stay</h3>
+            <p class="step-desc">
+              We are present on site from foundation to finish. 
+              Not as supervisors, but as participants. Architecture 
+              is not completed on paper. It is completed when a 
+              person crosses the threshold for the first time.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ─ STUDIO / ABOUT ──────────────────────────── -->
+    <section id="about" aria-labelledby="about-heading">
+      <div class="about-image">
+        <img
+          src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&q=80&fit=crop&crop=face"
+          alt="Portrait of the studio principal architect"
+          loading="lazy"
+        >
+      </div>
+
+      <div class="about-text">
+        <div>
+          <p class="section-label reveal">The Studio</p>
+          <h2 class="section-title reveal reveal-delay-1" id="about-heading">
+            Precision<br>as practice
+          </h2>
+        </div>
+        <p class="about-bio reveal reveal-delay-2">
+          EIN Studio was founded in 2006 by Lena Mäkinen in Helsinki.
+          Today we operate from Oslo, Lyon, and Tokyo — a practice of 
+          eleven people who share one conviction: that the finest 
+          architecture is the kind that disappears into daily life 
+          and yet somehow makes it larger.
+        </p>
+        <div class="about-values reveal reveal-delay-3">
+          <div class="value-item">
+            <div class="value-dash" aria-hidden="true"></div>
+            <span class="value-text">Material honesty</span>
+          </div>
+          <div class="value-item">
+            <div class="value-dash" aria-hidden="true"></div>
+            <span class="value-text">Spatial discipline</span>
+          </div>
+          <div class="value-item">
+            <div class="value-dash" aria-hidden="true"></div>
+            <span class="value-text">Long-term stewardship</span>
+          </div>
+          <div class="value-item">
+            <div class="value-dash" aria-hidden="true"></div>
+            <span class="value-text">Silence as design</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─ AWARDS ──────────────────────────────────── -->
+    <section id="awards" aria-labelledby="awards-heading">
+      <div class="awards-header">
+        <p class="section-label reveal">Recognition</p>
+        <h2 class="section-title reveal reveal-delay-1" id="awards-heading">Awards</h2>
+      </div>
+
+      <ul class="awards-list" role="list">
+        <li class="award-item reveal">
+          <span class="award-name">Pritzker Architecture Prize — Shortlist</span>
+          <span class="award-org">The Hyatt Foundation</span>
+          <span class="award-year">2024</span>
+        </li>
+        <li class="award-item reveal reveal-delay-1">
+          <span class="award-name">RIBA International Award</span>
+          <span class="award-org">Royal Institute of British Architects</span>
+          <span class="award-year">2023</span>
+        </li>
+        <li class="award-item reveal reveal-delay-2">
+          <span class="award-name">Mies van der Rohe Award</span>
+          <span class="award-org">European Union Prize</span>
+          <span class="award-year">2022</span>
+        </li>
+        <li class="award-item reveal reveal-delay-3">
+          <span class="award-name">Aga Khan Award for Architecture</span>
+          <span class="award-org">Aga Khan Trust for Culture</span>
+          <span class="award-year">2021</span>
+        </li>
+        <li class="award-item reveal reveal-delay-4">
+          <span class="award-name">Stirling Prize — Nominee</span>
+          <span class="award-org">RIBA, United Kingdom</span>
+          <span class="award-year">2019</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ─ CONTACT ─────────────────────────────────── -->
+    <section id="contact" aria-labelledby="contact-heading">
+      <div class="contact-main">
+        <p class="section-label reveal">Get in touch</p>
+        <h2 class="section-title reveal reveal-delay-1" id="contact-heading">Contact</h2>
+        <a
+          class="contact-email reveal reveal-delay-2"
+          href="mailto:studio@einarchitects.com"
+          aria-label="Send email to studio@einarchitects.com"
+        >
+          studio@<br>einarchitects.com
+        </a>
+        <a
+          class="contact-cta reveal reveal-delay-3"
+          href="mailto:studio@einarchitects.com?subject=Project Enquiry"
+          aria-label="Start a project conversation"
+        >
+          Begin a conversation
+        </a>
+      </div>
+
+      <div class="contact-side reveal reveal-delay-2">
+        <div class="contact-info-block">
+          <p>Oslo</p>
+          <address>
+            Tjuvholmen Allé 1<br>
+            0252 Oslo<br>
+            Norway
+          </address>
+        </div>
+        <div class="contact-info-block">
+          <p>Lyon</p>
+          <address>
+            4 Quai de la Pêcherie<br>
+            69001 Lyon<br>
+            France
+          </address>
+        </div>
+        <div class="contact-info-block">
+          <p>Tokyo</p>
+          <address>
+            3-6-2 Kita-Aoyama<br>
+            Minato, Tokyo<br>
+            Japan
+          </address>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─ FOOTER ──────────────────────────────────── -->
+  <footer role="contentinfo">
+    <p class="footer-copy">© 2026 EIN Studio. All rights reserved.</p>
+    <span class="footer-logo" aria-hidden="true">EIN</span>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ── CUSTOM CURSOR ────────────────────────────────── */
+      const cursor = document.getElementById('cursor');
+      let mx = -100, my = -100;
+
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX;
+        my = e.clientY;
+        cursor.style.left = mx + 'px';
+        cursor.style.top  = my + 'px';
+      });
+
+      document.addEventListener('mouseleave', () => {
+        cursor.style.opacity = '0';
+      });
+
+      document.addEventListener('mouseenter', () => {
+        cursor.style.opacity = '1';
+      });
+
+      const hoverTargets = document.querySelectorAll(
+        'a, button, .project-card, .contact-cta, .nav-toggle'
+      );
+
+      hoverTargets.forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+      });
+
+      /* ── NAV HIDE/SHOW ON SCROLL ──────────────────────── */
+      const nav = document.getElementById('nav');
+      let lastScroll = 0;
+      const THRESHOLD = 80;
+
+      window.addEventListener('scroll', () => {
+        const currentScroll = window.scrollY;
+
+        if (currentScroll <= THRESHOLD) {
+          nav.classList.remove('hidden');
+        } else if (currentScroll > lastScroll + 5) {
+          // scrolling down
+          nav.classList.add('hidden');
+        } else if (currentScroll < lastScroll - 5) {
+          // scrolling up
+          nav.classList.remove('hidden');
+        }
+
+        lastScroll = currentScroll;
+      }, { passive: true });
+
+      /* ── MOBILE HAMBURGER ─────────────────────────────── */
+      const navToggle  = document.getElementById('nav-toggle');
+      const navMobile  = document.getElementById('nav-mobile');
+      const mobileLinks = document.querySelectorAll('.mobile-link');
+
+      navToggle.addEventListener('click', () => {
+        const isOpen = navMobile.classList.toggle('open');
+        navToggle.classList.toggle('open', isOpen);
+        navToggle.setAttribute('aria-expanded', isOpen);
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      });
+
+      mobileLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          navMobile.classList.remove('open');
+          navToggle.classList.remove('open');
+          navToggle.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
+        });
+      });
+
+      /* ── REVEAL ON SCROLL ─────────────────────────────── */
+      const revealEls = document.querySelectorAll('.reveal');
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      revealEls.forEach(el => revealObserver.observe(el));
+
+      /* ── HERO INITIAL REVEAL ──────────────────────────── */
+      // Trigger hero reveals immediately after load
+      window.addEventListener('load', () => {
+        document.querySelectorAll('#hero .reveal').forEach((el, i) => {
+          setTimeout(() => el.classList.add('visible'), i * 150);
+        });
+      });
+
+      /* ── SMOOTH HORIZONTAL SCROLL (mouse wheel) ──────── */
+      const worksStrip = document.querySelector('.works-strip');
+
+      if (worksStrip) {
+        worksStrip.addEventListener('wheel', e => {
+          if (Math.abs(e.deltaX) < Math.abs(e.deltaY)) {
+            e.preventDefault();
+            worksStrip.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+      }
+
+    })();
+  </script>
+
+</body>
+</html>
